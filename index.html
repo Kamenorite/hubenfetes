@@ -10,10 +10,6 @@
   /* Public entry page: shows the Apps Script app full screen. */
   html, body { margin: 0; height: 100%; background: #263f31; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
-  .fallback { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 1;
-    font: 13px/1.4 system-ui, sans-serif; color: #f6eedc; background: rgba(24,45,35,.9);
-    padding: 8px 14px; border-radius: 8px; display: none; }
-  .fallback a { color: #e8c77f; }
 </style>
 </head>
 <body>
@@ -28,21 +24,16 @@
 <iframe id="app" credentialless allow="clipboard-write"
   title="HUB Clisson • Calendrier de l’Avent"
   src="https://script.google.com/macros/s/AKfycbxByWnRzhjw8ygrSchZ0QeGf92FoMY4_NkcKVUpm9x0aHPQdLlVE9GPUuOi1CvgGIzQ6w/exec"></iframe>
-<p class="fallback" id="fallback">Le calendrier ne s’affiche pas ? <a id="direct" href="#" target="_blank" rel="noopener">Ouvrir directement</a> (en navigation privée si besoin).</p>
 <script>
 (function () {
   'use strict';
   var KEY = 'hub-session-v3';
-  var app = document.getElementById('app');
-  document.getElementById('direct').href = app.src;
   // The app's own code runs in a sandboxed frame on *.googleusercontent.com.
   var appOrigin = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
   function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function set(t) { try { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); } catch (e) { /* private mode */ } }
-  var ready = false;
   window.addEventListener('message', function (e) {
     if (!appOrigin.test(e.origin) || !e.data || typeof e.data.type !== 'string') return;
-    ready = true;
     if (e.data.type === 'hub:token-get') {
       e.source.postMessage({ type: 'hub:token', token: get() }, e.origin);
     } else if (e.data.type === 'hub:token-set') {
@@ -50,8 +41,6 @@
       set(typeof t === 'string' && /^[0-9a-f]{64}$/.test(t) ? t : null);
     }
   });
-  // If the app never talks to us, offer the direct link.
-  setTimeout(function () { if (!ready) document.getElementById('fallback').style.display = 'block'; }, 20000);
 })();
 </script>
 </body>
